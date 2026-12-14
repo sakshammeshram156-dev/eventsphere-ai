@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere — Smart Event &amp; Crowd Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#" class="brand" id="brand-home">
+                <span class="brand-mark" aria-hidden="true">ES</span>
+                <span class="brand-text">
+                    <strong>EventSphere</strong>
+                    <small>Event Ticketing &amp; Crowd Guide</small>
+                </span>
+            </a>
+
+            <nav class="main-nav" aria-label="Primary views">
+                <button type="button" class="nav-pill active" data-view="discover">Discover Events</button>
+                <button type="button" class="nav-pill" data-view="bookings">My Tickets</button>
+                <button type="button" class="nav-pill hidden" id="nav-organizer" data-view="organizer">Organizer Studio</button>
+            </nav>
+
+            <div class="auth-bar" id="auth-bar">
+                <button type="button" class="btn btn-ghost" id="btn-open-login">Sign in</button>
+                <button type="button" class="btn btn-primary" id="btn-open-signup">Create account</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- DISCOVER VIEW -->
+        <section id="view-discover" class="view-section">
+            <div class="hero-strip">
+                <div class="hero-copy">
+                    <p class="eyebrow">SMART EVENT &amp; CROWD MANAGEMENT</p>
+                    <h1>Check live crowd density, pick the best seat, book tickets fast.</h1>
+                    <p class="hero-sub">
+                        Book local event tickets directly or inspect live crowd &amp; popularity analysis with official partner booking links for popular city shows.
+                    </p>
+                </div>
+                <div class="hero-stats" aria-label="Platform snapshot">
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-total-events">0</span>
+                        <span class="stat-label">Active Events</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-bookable-events">0</span>
+                        <span class="stat-label">Bookable Here</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-num" id="stat-live-events">0</span>
+                        <span class="stat-label">Live Now</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar" role="search">
+                <div class="search-field">
+                    <input type="search" id="search-input" placeholder="Search by event, city, or venue..." aria-label="Search events">
+                </div>
+                <div class="filter-chips" id="category-filters" role="group" aria-label="Filter by category">
+                    <button type="button" class="chip active" data-category="ALL">All</button>
+                    <button type="button" class="chip" data-category="Music">Music</button>
+                    <button type="button" class="chip" data-category="Tech">Tech</button>
+                    <button type="button" class="chip" data-category="Comedy">Comedy</button>
+                    <button type="button" class="chip" data-category="Sports">Sports</button>
+                    <button type="button" class="chip" data-category="Cultural">Cultural</button>
+                </div>
+                <label class="toggle-inline">
+                    <input type="checkbox" id="filter-popular-only">
+                    <span>Popular only</span>
+                </label>
+            </div>
+
+            <div id="events-grid" class="events-grid" aria-live="polite"></div>
+        </section>
+
+        <!-- MY TICKETS VIEW -->
+        <section id="view-bookings" class="view-section hidden">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">ATTENDEE PASSES</p>
+                    <h2>My Ticket Bookings</h2>
+                </div>
+                <button type="button" class="btn btn-secondary" id="btn-refresh-bookings">Refresh</button>
+            </div>
+            <div id="bookings-list" class="bookings-list"></div>
+        </section>
+
+        <!-- ORGANIZER STUDIO VIEW (ADMIN ROLE) -->
+        <section id="view-organizer" class="view-section hidden">
+            <div class="section-head">
+                <div>
+                    <p class="eyebrow">LOCAL EVENT ORGANIZER STUDIO</p>
+                    <h2>Manage Your Events &amp; Live Crowd %</h2>
+                </div>
+                <div class="head-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-sync-popular">Auto-Add Popular City Events</button>
+                    <button type="button" class="btn btn-primary" id="btn-open-add-event">+ Add New Event</button>
+                </div>
+            </div>
+            <div id="organizer-events-list" class="organizer-list"></div>
+        </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <dialog id="auth-dialog" class="modal modal-sm" aria-labelledby="auth-dialog-title">
+        <div class="modal-header">
+            <h1 id="auth-dialog-title">Sign in to EventSphere</h1>
+            <button type="button" class="icon-close" data-close-dialog="auth-dialog" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" role="tab" class="modal-tab active" id="tab-login" aria-selected="true">Sign in</button>
+            <button type="button" role="tab" class="modal-tab" id="tab-signup" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form" class="form-stack">
+            <div class="field hidden" id="field-name">
+                <label for="auth-name">Full Name</label>
+                <input type="text" id="auth-name" placeholder="e.g. Riya Sharma">
+            </div>
+            <div class="field">
+                <label for="auth-email">Email Address</label>
+                <input type="email" id="auth-email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+                <label for="auth-password">Password</label>
+                <input type="password" id="auth-password" required placeholder="Minimum 4 characters">
+            </div>
+            <div class="field hidden" id="field-role">
+                <label>Account Role</label>
+                <div class="role-cards">
+                    <label class="role-card">
+                        <input type="radio" name="auth-role" value="USER" checked>
+                        <span>
+                            <strong>Attendee (User)</strong>
+                            <small>Browse events, view crowd analysis, book tickets</small>
+                        </span>
+                    </label>
+                    <label class="role-card">
+                        <input type="radio" name="auth-role" value="ADMIN">
+                        <span>
+                            <strong>Event Organizer (Admin)</strong>
+                            <small>Add events, set live status &amp; crowd %, sync popular shows</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="demo-bar" id="demo-login-bar">
+                <span>Quick demo fill:</span>
+                <button type="button" class="btn-link" id="demo-fill-user">Attendee Demo</button>
+                <button type="button" class="btn-link" id="demo-fill-admin">Organizer Demo</button>
+            </div>
+
+            <p class="form-error hidden" id="auth-error"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">Sign in</button>
+        </form>
+    </dialog>
+
+    <!-- EVENT WORKSPACE MODAL (TICKETING + CROWD & SEAT ANALYSIS) -->
+    <dialog id="event-dialog" class="modal modal-xl" aria-labelledby="event-dialog-title">
+        <div class="modal-header event-modal-head">
+            <div>
+                <div class="badge-row" id="modal-badges"></div>
+                <h1 id="event-dialog-title">Event Title</h1>
+                <p class="modal-subtitle" id="modal-subtitle"></p>
+            </div>
+            <button type="button" class="icon-close" data-close-dialog="event-dialog" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- LEFT: TICKETING / SEAT MAP / EXTERNAL FALLBACK -->
+            <aside class="workspace-booking">
+                <p class="event-desc" id="modal-description"></p>
+
+                <div id="direct-booking-pane">
+                    <div class="pane-title-row">
+                        <h2>Select Zone &amp; Book</h2>
+                        <button type="button" class="btn btn-xs btn-secondary" id="btn-suggest-seat">Suggest Seat</button>
+                    </div>
+
+                    <div class="venue-stage">STAGE / MAIN ARENA</div>
+                    <div id="tier-selector" class="tier-list"></div>
+
+                    <div class="booking-controls">
+                        <div class="qty-row">
+                            <label for="booking-qty">Tickets</label>
+                            <select id="booking-qty">
+                                <option value="1">1 Ticket</option>
+                                <option value="2" selected>2 Tickets</option>
+                                <option value="3">3 Tickets</option>
+                                <option value="4">4 Tickets</option>
+                                <option value="5">5 Tickets</option>
+                            </select>
+                        </div>
+                        <div class="total-row">
+                            <span>Ticket subtotal</span>
+                            <strong class="mono" id="booking-subtotal">₹0</strong>
+                        </div>
+                        <div class="total-row">
+                            <span id="booking-platform-label">Website fee</span>
+                            <strong class="mono" id="booking-platform-fee">₹0</strong>
+                        </div>
+                        <div class="total-row">
+                            <span id="booking-gst-label">GST</span>
+                            <strong class="mono" id="booking-gst">₹0</strong>
+                        </div>
+                        <div class="total-row">
+                            <span>Total</span>
+                            <strong class="mono" id="booking-total">₹0</strong>
+                        </div>
+                    </div>
+
+                    <p class="form-error hidden" id="booking-error"></p>
+                    <p class="form-success hidden" id="booking-success"></p>
+                    <button type="button" class="btn btn-primary btn-block" id="btn-confirm-booking">Confirm Ticket Booking</button>
+                </div>
+
+                <div id="external-booking-pane" class="external-callout hidden">
+                    <span class="pill pill-amber">External Ticketing</span>
+                    <h3>Tickets unavailable directly on EventSphere</h3>
+                    <p>
+                        This popular event sells tickets on its own official portal, or local allocation is full. You still get complete crowd and seat analysis on the right.
+                    </p>
+                    <a id="external-booking-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">
+                        Open Official Ticket Link &nearr;
+                    </a>
+                </div>
+            </aside>
+
+            <!-- RIGHT: NORMAL CROWD & SEAT ANALYSIS -->
+            <section class="workspace-analysis">
+                <div class="analysis-controls">
+                    <div class="pref-group">
+                        <label>Seat Priority
+                            <select id="pref-seat">
+                                <option value="BALANCED">Balanced</option>
+                                <option value="BEST_VIEW">Best View</option>
+                                <option value="LOW_CROWD">Low Crowd / Easy Exit</option>
+                                <option value="BUDGET">Budget Friendly</option>
+                                <option value="VIP">VIP Experience</option>
+                            </select>
+                        </label>
+                        <label>Group
+                            <select id="pref-group">
+                                <option value="1">Solo (1)</option>
+                                <option value="2" selected>Duo (2)</option>
+                                <option value="4">Group (4)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="analysis-action-right">
+                        <span class="engine-badge" id="analysis-source-badge">Baseline</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-run-analysis">Update Analysis</button>
+                    </div>
+                </div>
+
+                <div class="tablist" role="tablist" aria-label="Event analysis sections">
+                    <button type="button" role="tab" class="tab-btn active" id="atab-crowd" aria-selected="true" data-panel="apanel-crowd">Crowd &amp; Popularity</button>
+                    <button type="button" role="tab" class="tab-btn" id="atab-seat" aria-selected="false" data-panel="apanel-seat">Seat Suggestion</button>
+                </div>
+
+                <div id="analysis-loading" class="loading-bar hidden">Updating crowd analysis...</div>
+
+                <div role="tabpanel" id="apanel-crowd" aria-labelledby="atab-crowd" class="tab-panel"></div>
+                <div role="tabpanel" id="apanel-seat" aria-labelledby="atab-seat" class="tab-panel hidden"></div>
+            </section>
+        </div>
+    </dialog>
+
+    <!-- ORGANIZER ADD / EDIT EVENT MODAL -->
+    <dialog id="add-event-dialog" class="modal modal-md" aria-labelledby="add-event-title">
+        <div class="modal-header">
+            <h1 id="add-event-title">Publish Local Event</h1>
+            <button type="button" class="icon-close" data-close-dialog="add-event-dialog" aria-label="Close">&times;</button>
+        </div>
+        <form id="add-event-form" class="form-stack">
+            <input type="hidden" id="ev-edit-id">
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="ev-title">Event Title</label>
+                    <input type="text" id="ev-title" required placeholder="e.g. Monsoon Jazz Courtyard">
+                </div>
+                <div class="field">
+                    <label for="ev-category">Category</label>
+                    <select id="ev-category">
+                        <option value="Music">Music</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Cultural">Cultural</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="ev-city">City</label>
+                    <input type="text" id="ev-city" required placeholder="e.g. Mumbai">
+                </div>
+                <div class="field">
+                    <label for="ev-venue">Venue Name</label>
+                    <input type="text" id="ev-venue" required placeholder="e.g. Royal Opera House">
+                </div>
+            </div>
+            <div class="form-row-3">
+                <div class="field">
+                    <label for="ev-capacity">Venue Capacity</label>
+                    <input type="number" id="ev-capacity" min="20" value="600" required>
+                </div>
+                <div class="field">
+                    <label for="ev-start">Start Date &amp; Time</label>
+                    <input type="text" id="ev-start" required placeholder="2026-12-30 19:00">
+                </div>
+                <div class="field">
+                    <label for="ev-end">End Time</label>
+                    <input type="text" id="ev-end" placeholder="2026-12-30 22:30">
+                </div>
+            </div>
+            <div class="field">
+                <label for="ev-desc">Event Description</label>
+                <textarea id="ev-desc" rows="2" placeholder="Highlight artists, entry gates, or agenda..."></textarea>
+            </div>
+
+            <div class="form-row-2">
+                <label class="toggle-inline">
+                    <input type="checkbox" id="ev-popular">
+                    <span>Mark as Popular City Event</span>
+                </label>
+                <label class="toggle-inline">
+                    <input type="checkbox" id="ev-tickets-available" checked>
+                    <span>Sell Tickets Directly on EventSphere</span>
+                </label>
+            </div>
+
+            <div class="field hidden" id="ev-external-wrap">
+                <label for="ev-external-url">Official External Booking Link (when tickets unavailable here)</label>
+                <input type="url" id="ev-external-url" placeholder="https://official-tickets.example.com">
+            </div>
+
+            <div class="form-row-2">
+                <div class="field">
+                    <label for="ev-platform-fee">Website Fee (%)</label>
+                    <input type="number" id="ev-platform-fee" min="0" max="100" step="0.01" value="5">
+                </div>
+                <div class="field">
+                    <label for="ev-gst">GST on Website Fee (%)</label>
+                    <input type="number" id="ev-gst" min="0" max="100" step="0.01" value="18">
+                </div>
+            </div>
+
+            <div class="field" id="ev-ticket-prices-wrap">
+                <label>Ticket Prices</label>
+                <div id="ev-ticket-prices" class="form-stack"></div>
+            </div>
+
+            <p class="form-error hidden" id="add-event-error"></p>
+            <button type="submit" class="btn btn-primary btn-block" id="ev-submit-btn">Publish Event &amp; Generate Analysis</button>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
